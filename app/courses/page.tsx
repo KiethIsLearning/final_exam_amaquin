@@ -1,10 +1,10 @@
 import CourseCard, { LoadSummary, SearchBox } from "@/components/CourseCard";
 
 const courses = [
-  { id: "cpe331", code: "CPE331", title: "Course Title 1", units: 3 },
-  { id: "cpe361", code: "CPE361", title: "Course Title 2", units: 3 },
-  { id: "cpepe361", code: "CPEPE361", title: "Course Title 3", units: 3 },
-  { id: "cpe333", code: "CPE333", title: "Course Title 4", units: 3 },
+  { id: "cpe331", code: "CPE331", title: "Digital and Data Communications", units: 3 },
+  { id: "cpepe361/sd", code: "CPEPE361/SD", title: "Software Development 1", units: 3 },
+  { id: "cpe361", code: "CPE361", title: "Logic Circuits and Design", units: 3 },
+  { id: "cpe333", code: "CPE333", title: "Basic Occupational and Safety Hazards", units: 3 },
 ];
 
 export default function CoursesPage() {
