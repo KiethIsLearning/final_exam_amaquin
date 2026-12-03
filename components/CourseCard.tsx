@@ -85,8 +85,10 @@ export function SearchBox() {
 }
 
 
+// ---------- Course card ----------
 export default function CourseCard({ id, code, title, units }: CourseCardProps) {
   const [enrolled, setEnrolled] = useState(false);
+  const [confirmingDrop, setConfirmingDrop] = useState(false);
   const search = useSyncExternalStore(subscribe, getSearchText, () => "");
 
   // show the card only if the search text matches its code or title
@@ -95,9 +97,19 @@ export default function CourseCard({ id, code, title, units }: CourseCardProps) 
     .includes(search.toLowerCase().trim());
 
   function handleClick() {
-    const next = !enrolled;
-    setEnrolled(next);
-    reportEnrollment(id, units, next);
+    if (enrolled) {
+      // already enrolled, so ask before dropping
+      setConfirmingDrop(true);
+    } else {
+      setEnrolled(true);
+      reportEnrollment(id, units, true);
+    }
+  }
+
+  function confirmDrop() {
+    setEnrolled(false);
+    setConfirmingDrop(false);
+    reportEnrollment(id, units, false);
   }
 
   return (
@@ -111,16 +123,45 @@ export default function CourseCard({ id, code, title, units }: CourseCardProps) 
         <h2 className="mt-1 text-lg font-semibold text-gray-900">{title}</h2>
         <p className="mt-2 text-gray-600">{units} units</p>
       </div>
-      <button
-        onClick={handleClick}
-        className={`mt-4 min-h-12 w-full rounded-lg px-4 py-3 font-semibold transition-colors duration-300 ${
-          enrolled
-            ? "bg-[#FFC72C] text-[#800000] hover:bg-[#e6b327]"
-            : "bg-[#800000] text-white hover:bg-[#660000]"
-        }`}
-      >
-        {enrolled ? "Enrolled (Click to Drop)" : "Enroll Now"}
-      </button>
+
+      {enrolled && !confirmingDrop && (
+        <p className="mt-3 rounded-lg bg-[#FFF4CC] p-2 text-center text-sm font-semibold text-[#800000]">
+          You have been successfully Enrolled!
+        </p>
+      )}
+
+      {confirmingDrop ? (
+        <div className="mt-4">
+          <p className="mb-2 text-sm font-semibold text-gray-900">
+            Do you want to drop out of {code}?
+          </p>
+          <div className="flex gap-2">
+            <button
+              onClick={confirmDrop}
+              className="min-h-12 flex-1 rounded-lg bg-[#800000] px-3 py-3 font-semibold text-white transition-colors duration-300 hover:bg-[#660000]"
+            >
+              Yes, Drop
+            </button>
+            <button
+              onClick={() => setConfirmingDrop(false)}
+              className="min-h-12 flex-1 rounded-lg border-2 border-[#800000] px-3 py-3 font-semibold text-[#800000] transition-colors duration-300 hover:bg-[#FFF4CC]"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          onClick={handleClick}
+          className={`mt-4 min-h-12 w-full rounded-lg px-4 py-3 font-semibold transition-colors duration-300 ${
+            enrolled
+              ? "bg-[#FFC72C] text-[#800000] hover:bg-[#e6b327]"
+              : "bg-[#800000] text-white hover:bg-[#660000]"
+          }`}
+        >
+          {enrolled ? "Enrolled (Click to Drop)" : "Enroll Now"}
+        </button>
+      )}
     </div>
   );
 }
